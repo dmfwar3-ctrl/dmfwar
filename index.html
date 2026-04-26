@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="theme-color" content="#c8860a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="DMF WAR"/>
+<title>DMF WAR – Viking Rise</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;800&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg-deep:    #07070c;
+  --bg-dark:    #0f0f1a;
+  --bg-card:    #141420;
+  --bg-lift:    #1c1c2e;
+  --gold:       #c8860a;
+  --gold-light: #e8a020;
+  --gold-dim:   #7a5010;
+  --red:        #b82a2a;
+  --red-bright: #e03030;
+  --silver:     #9090b0;
+  --silver-lt:  #c0c0d8;
+  --white:      #f0eeea;
+  --border:     rgba(200,134,10,0.25);
+  --border-hi:  rgba(200,134,10,0.6);
+  --font-title: 'Cinzel', serif;
+  --font-body:  'Crimson Text', serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg-deep);color:var(--white);font-family:var(--font-body);font-size:16px;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:var(--bg-dark);position:relative}
+
+/* HEADER */
+#header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg-deep);border-bottom:1px solid var(--border);flex-shrink:0}
+#header .logo{display:flex;align-items:center;gap:8px}
+#header .logo svg{width:28px;height:28px}
+#header h1{font-family:var(--font-title);font-size:18px;font-weight:800;color:var(--gold-light);letter-spacing:2px;text-shadow:0 0 12px rgba(200,134,10,0.5)}
+#header .sub{font-size:10px;color:var(--silver);letter-spacing:1px;font-family:var(--font-title)}
+#notif-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--gold);cursor:pointer;font-size:13px;transition:all .2s}
+#notif-btn:hover,#notif-btn.active{background:rgba(200,134,10,0.15);border-color:var(--gold)}
+#notif-badge{background:var(--red-bright);color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-left:4px;display:none}
+
+/* NAV */
+#nav{display:flex;background:var(--bg-deep);border-top:1px solid var(--border);flex-shrink:0}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:none;border:none;color:var(--silver);cursor:pointer;font-size:9px;font-family:var(--font-title);letter-spacing:.5px;transition:all .2s;position:relative}
+.nav-btn svg{width:20px;height:20px;transition:all .2s}
+.nav-btn.active{color:var(--gold-light)}
+.nav-btn.active svg{filter:drop-shadow(0 0 4px rgba(200,134,10,0.8))}
+.nav-btn.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--gold);border-radius:0 0 3px 3px}
+.nav-btn .notif-dot{position:absolute;top:6px;right:calc(50% - 18px);width:7px;height:7px;background:var(--red-bright);border-radius:50%;border:1px solid var(--bg-deep);display:none}
+
+/* PAGES */
+.page{flex:1;overflow-y:auto;display:none;flex-direction:column}
+.page.active{display:flex}
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:4px}
+
+/* DECORATIVE DIVIDER */
+.rune-divider{display:flex;align-items:center;gap:8px;padding:8px 16px;color:var(--gold-dim);font-size:12px}
+.rune-divider::before,.rune-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+
+/* ============ CHAT PAGE ============ */
+#page-chat,#page-cmd{flex-direction:column}
+.chat-header{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg-card);flex-shrink:0}
+.chat-header h2{font-family:var(--font-title);font-size:13px;color:var(--gold-light);letter-spacing:1px}
+.translate-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--bg-deep);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap}
+.translate-bar label{font-size:12px;color:var(--silver);white-space:nowrap}
+.translate-bar select{background:var(--bg-card);border:1px solid var(--border);color:var(--white);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;flex:1;min-width:100px}
+.translate-bar select:focus{outline:none;border-color:var(--gold)}
+.translate-toggle{background:rgba(200,134,10,0.15);border:1px solid var(--border);color:var(--gold);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;white-space:nowrap;transition:all .2s}
+.translate-toggle.on{background:rgba(200,134,10,0.3);border-color:var(--gold)}
+.chat-messages{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;flex-direction:column;max-width:82%}
+.msg.mine{align-self:flex-end;align-items:flex-end}
+.msg.other{align-self:flex-start;align-items:flex-start}
+.msg .meta{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.msg .meta .avatar{width:22px;height:22px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--gold-light);font-family:var(--font-title)}
+.msg .meta .name{font-size:11px;color:var(--silver-lt);font-family:var(--font-title);letter-spacing:.5px}
+.msg .meta .rank{font-size:9px;color:var(--gold-dim);margin-left:2px}
+.msg .bubble{padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.5;position:relative}
+.msg.mine .bubble{background:linear-gradient(135deg,#2a1f08,#1e1a0e);border:1px solid rgba(200,134,10,0.4);border-bottom-right-radius:3px;color:var(--white)}
+.msg.other .bubble{background:var(--bg-card);border:1px solid var(--border);border-bottom-left-radius:3px;color:var(--white)}
+.msg .translated{font-size:12px;color:var(--silver);font-style:italic;margin-top:4px;padding:4px 8px;background:rgba(0,0,0,0.3);border-radius:6px;border-left:2px solid var(--gold-dim)}
+.msg .time{font-size:10px;color:var(--silver);margin-top:2px}
+.msg.system{align-self:center;align-items:center}
+.msg.system .bubble{background:rgba(184,42,42,0.2);border:1px solid rgba(184,42,42,0.5);color:#ff8080;font-family:var(--font-title);font-size:12px;letter-spacing:.5px;text-align:center;border-radius:8px}
+.chat-input-area{display:flex;gap:8px;padding:10px 16px;background:var(--bg-deep);border-top:1px solid var(--border);flex-shrink:0}
+.chat-input-area input{flex:1;background:var(--bg-card);border:1px solid var(--border);color:var(--white);border-radius:10px;padding:10px 14px;font-size:14px;font-family:var(--font-body);transition:border .2s}
+.chat-input-area input:focus{outline:none;border-color:var(--gold)}
+.chat-input-area input::placeholder{color:var(--silver)}
+.send-btn{background:var(--gold);border:none;border-radius:10px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+.send-btn:active{transform:scale(0.92)}
+.send-btn svg{width:18px;height:18px;fill:var(--bg-deep)}
+.online-bar{padding:6px 16px;background:var(--bg-deep);border-bottom:1px solid var(--border);font-size:11px;color:var(--silver);display:flex;align-items:center;gap:6px;flex-shrink:0}
+.online-dot{width:7px;height:7px;background:#2ecc71;border-radius:50%;box-shadow:0 0 6px #2ecc71}
+
+/* ============ CALENDAR PAGE ============ */
+#page-cal{gap:0}
+.cal-header{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg-card);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.cal-header h2{font-family:var(--font-title);font-size:14px;color:var(--gold-light);letter-spacing:1px}
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-nav button{background:none;border:1px solid var(--border);color:var(--gold);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.cal-nav button:hover{background:rgba(200,134,10,0.15)}
+.cal-nav span{font-family:var(--font-title);font-size:13px;color:var(--white);min-width:110px;text-align:center}
+.cal-grid-wrap{padding:12px 16px;flex-shrink:0}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:6px}
+.cal-days-header span{text-align:center;font-family:var(--font-title);font-size:10px;color:var(--silver);letter-spacing:.5px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:1px solid transparent;transition:all .2s;position:relative;gap:1px}
+.cal-day:hover{background:rgba(200,134,10,0.1);border-color:var(--border)}
+.cal-day.today{background:rgba(200,134,10,0.2);border-color:var(--gold);color:var(--gold-light);font-weight:700}
+.cal-day.other-month{color:var(--silver);opacity:.4}
+.cal-day.has-event::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--red-bright);position:absolute;bottom:2px}
+.cal-day.has-event.war::after{background:var(--red-bright);box-shadow:0 0 5px var(--red-bright)}
+.cal-day.has-event.training::after{background:#2ecc71}
+.cal-day.has-event.meeting::after{background:var(--gold)}
+.cal-day.selected{background:rgba(200,134,10,0.3);border-color:var(--gold-light);color:var(--gold-light)}
+.event-list{flex:1;overflow-y:auto;padding:12px 16px}
+.event-list h3{font-family:var(--font-title);font-size:12px;color:var(--silver);letter-spacing:1px;margin-bottom:10px}
+.event-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.event-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.event-card.war::before{background:var(--red-bright)}
+.event-card.training::before{background:#2ecc71}
+.event-card.meeting::before{background:var(--gold)}
+.event-card:hover{border-color:var(--border-hi);background:var(--bg-lift)}
+.event-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.event-card.war .event-icon{background:rgba(184,42,42,0.2)}
+.event-card.training .event-icon{background:rgba(46,204,113,0.15)}
+.event-card.meeting .event-icon{background:rgba(200,134,10,0.15)}
+.event-info h4{font-family:var(--font-title);font-size:13px;color:var(--white);margin-bottom:3px}
+.event-info p{font-size:12px;color:var(--silver);line-height:1.4}
+.event-time{font-size:11px;color:var(--gold);font-weight:600;margin-top:3px}
+.add-event-btn{margin:0 16px 12px;background:rgba(200,134,10,0.15);border:1px dashed var(--gold-dim);color:var(--gold);border-radius:10px;padding:12px;font-family:var(--font-title);font-size:12px;letter-spacing:1px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+.add-event-btn:hover{background:rgba(200,134,10,0.25);border-color:var(--gold)}
+
+/* ============ WAR PAGE ============ */
+#page-war{gap:0;overflow-y:auto}
+.war-hero{background:linear-gradient(180deg,rgba(184,42,42,0.2) 0%,transparent 100%);padding:20px 16px 16px;border-bottom:1px solid rgba(184,42,42,0.3);flex-shrink:0}
+.war-hero h2{font-family:var(--font-title);font-size:22px;font-weight:800;color:#ff6060;text-shadow:0 0 20px rgba(184,42,42,0.7);letter-spacing:3px;margin-bottom:4px}
+.war-hero p{font-size:13px;color:var(--silver);letter-spacing:.5px}
+.war-section{padding:14px 16px}
+.war-section h3{font-family:var(--font-title);font-size:12px;color:var(--gold);letter-spacing:2px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.war-section h3::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.war-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px;transition:all .2s}
+.war-card:hover{border-color:var(--border-hi);background:var(--bg-lift)}
+.war-card .wc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.war-card h4{font-family:var(--font-title);font-size:14px;color:var(--white)}
+.status-pill{border-radius:20px;padding:3px 10px;font-size:10px;font-family:var(--font-title);font-weight:600;letter-spacing:.5px}
+.status-pill.war{background:rgba(184,42,42,0.3);color:#ff6060;border:1px solid rgba(184,42,42,0.5)}
+.status-pill.prep{background:rgba(200,134,10,0.2);color:var(--gold-light);border:1px solid var(--border)}
+.status-pill.peace{background:rgba(46,204,113,0.15);color:#5dde8a;border:1px solid rgba(46,204,113,0.3)}
+.war-card p{font-size:13px;color:var(--silver);line-height:1.5}
+.war-card .wc-detail{display:flex;gap:14px;margin-top:8px}
+.war-card .wc-detail span{font-size:12px;color:var(--silver-lt);display:flex;align-items:center;gap:4px}
+.counter{font-family:'Courier New',monospace;font-size:20px;color:var(--red-bright);font-weight:700;letter-spacing:2px;text-shadow:0 0 8px rgba(224,48,48,0.5)}
+.counter-label{font-size:11px;color:var(--silver);font-family:var(--font-title);letter-spacing:1px}
+.counter-box{background:rgba(184,42,42,0.15);border:1px solid rgba(184,42,42,0.4);border-radius:10px;padding:16px;text-align:center;margin-bottom:8px}
+.notif-form{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.notif-form label{display:block;font-size:12px;color:var(--silver);margin-bottom:5px;font-family:var(--font-title);letter-spacing:.5px}
+.notif-form input,.notif-form select,.notif-form textarea{width:100%;background:var(--bg-deep);border:1px solid var(--border);color:var(--white);border-radius:8px;padding:8px 12px;font-size:13px;font-family:var(--font-body);margin-bottom:10px;transition:border .2s}
+.notif-form input:focus,.notif-form select:focus,.notif-form textarea:focus{outline:none;border-color:var(--gold)}
+.notif-form select option{background:var(--bg-deep)}
+.notif-form textarea{height:70px;resize:vertical}
+.war-btn{width:100%;background:linear-gradient(135deg,var(--red),#7a1010);border:none;color:#fff;border-radius:10px;padding:13px;font-family:var(--font-title);font-size:13px;letter-spacing:1.5px;cursor:pointer;transition:all .2s;box-shadow:0 4px 15px rgba(184,42,42,0.3)}
+.war-btn:active{transform:scale(0.97)}
+.war-btn.gold{background:linear-gradient(135deg,var(--gold),#7a5010);box-shadow:0 4px 15px rgba(200,134,10,0.3)}
+
+/* ============ MEMBERS PAGE ============ */
+#page-members{gap:0}
+.members-header{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg-card);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.members-header h2{font-family:var(--font-title);font-size:14px;color:var(--gold-light);letter-spacing:1px}
+.search-bar{padding:10px 16px;background:var(--bg-deep);border-bottom:1px solid var(--border);flex-shrink:0}
+.search-bar input{width:100%;background:var(--bg-card);border:1px solid var(--border);color:var(--white);border-radius:10px;padding:9px 14px;font-size:14px;font-family:var(--font-body)}
+.search-bar input:focus{outline:none;border-color:var(--gold)}
+.members-list{flex:1;overflow-y:auto;padding:10px 16px}
+.member-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:all .2s;margin-bottom:4px}
+.member-row:hover{background:var(--bg-card);border-color:var(--border)}
+.member-avatar{width:40px;height:40px;border-radius:50%;background:var(--bg-lift);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-title);font-size:13px;font-weight:700;color:var(--gold-light);flex-shrink:0}
+.member-avatar.leader{border-color:var(--gold);box-shadow:0 0 10px rgba(200,134,10,0.4)}
+.member-info{flex:1}
+.member-info .mname{font-family:var(--font-title);font-size:13px;color:var(--white);font-weight:600}
+.member-info .mrole{font-size:11px;color:var(--silver);margin-top:1px}
+.member-status{width:9px;height:9px;border-radius:50%;border:1px solid var(--bg-dark);flex-shrink:0}
+.member-status.online{background:#2ecc71;box-shadow:0 0 5px #2ecc71}
+.member-status.offline{background:var(--silver);opacity:.4}
+.member-power{font-size:11px;color:var(--gold-dim);font-family:var(--font-title);text-align:right}
+.member-power strong{display:block;color:var(--gold);font-size:13px}
+
+/* ============ MODALS ============ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);display:flex;align-items:flex-end;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg-card);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;border-top:1px solid var(--border);transform:translateY(100%);transition:transform .3s ease}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal h3{font-family:var(--font-title);font-size:16px;color:var(--gold-light);letter-spacing:1px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.modal label{display:block;font-size:12px;color:var(--silver);margin-bottom:4px;font-family:var(--font-title);letter-spacing:.5px}
+.modal input,.modal select,.modal textarea{width:100%;background:var(--bg-deep);border:1px solid var(--border);color:var(--white);border-radius:8px;padding:9px 12px;font-size:14px;font-family:var(--font-body);margin-bottom:12px}
+.modal input:focus,.modal select:focus,.modal textarea:focus{outline:none;border-color:var(--gold)}
+.modal select option{background:var(--bg-deep)}
+.modal-btns{display:flex;gap:10px;margin-top:4px}
+.modal-btns button{flex:1;padding:12px;border-radius:10px;border:none;font-family:var(--font-title);font-size:12px;letter-spacing:1px;cursor:pointer;transition:all .2s}
+.modal-btns .cancel{background:var(--bg-lift);color:var(--silver);border:1px solid var(--border)}
+.modal-btns .confirm{background:var(--gold);color:var(--bg-deep);font-weight:700}
+
+/* TOAST */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--gold);color:var(--white);padding:10px 20px;border-radius:10px;font-size:13px;font-family:var(--font-title);letter-spacing:.5px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.toast.war-toast{border-color:var(--red-bright);background:rgba(184,42,42,0.2);color:#ff8080}
+
+/* ============ ADMIN ============ */
+.admin-badge{background:linear-gradient(135deg,rgba(200,134,10,0.3),rgba(200,134,10,0.1));border:1px solid var(--gold);color:var(--gold-light);border-radius:20px;padding:2px 10px;font-size:10px;font-family:var(--font-title);letter-spacing:1px;font-weight:700}
+.admin-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:rgba(200,134,10,0.08);border-bottom:1px solid rgba(200,134,10,0.2);flex-shrink:0}
+.admin-bar span{font-size:11px;color:var(--gold);font-family:var(--font-title);letter-spacing:.5px}
+.admin-btn{background:rgba(200,134,10,0.2);border:1px solid var(--gold-dim);color:var(--gold-light);border-radius:8px;padding:5px 12px;font-size:11px;font-family:var(--font-title);letter-spacing:.5px;cursor:pointer;transition:all .2s}
+.admin-btn:hover{background:rgba(200,134,10,0.35);border-color:var(--gold)}
+.admin-btn.danger{background:rgba(184,42,42,0.2);border-color:rgba(184,42,42,0.5);color:#ff8080}
+.admin-btn.danger:hover{background:rgba(184,42,42,0.35)}
+.member-row .admin-actions{display:none;gap:6px;margin-left:auto}
+.member-row:hover .admin-actions{display:flex}
+.edit-btn,.kick-btn{border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-family:var(--font-title);cursor:pointer;transition:all .2s;white-space:nowrap}
+.edit-btn{background:rgba(200,134,10,0.2);color:var(--gold-light);border:1px solid var(--gold-dim)}
+.edit-btn:hover{background:rgba(200,134,10,0.35)}
+.kick-btn{background:rgba(184,42,42,0.2);color:#ff8080;border:1px solid rgba(184,42,42,0.4)}
+.kick-btn:hover{background:rgba(184,42,42,0.35)}
+.add-member-btn{margin:0 16px 12px;background:rgba(46,204,113,0.1);border:1px dashed rgba(46,204,113,0.4);color:#5dde8a;border-radius:10px;padding:11px;font-family:var(--font-title);font-size:12px;letter-spacing:1px;cursor:pointer;transition:all .2s;display:none;align-items:center;justify-content:center;gap:8px;flex-shrink:0}
+.add-member-btn:hover{background:rgba(46,204,113,0.18)}
+.add-member-btn.visible{display:flex}
+.confirm-danger{background:linear-gradient(135deg,var(--red),#7a1010) !important;color:#fff !important}
+
+/* ============ PROFILE SETUP ============ */
+#setup-overlay{position:fixed;inset:0;background:var(--bg-deep);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#setup-overlay h1{font-family:var(--font-title);font-size:26px;color:var(--gold-light);letter-spacing:3px;text-shadow:0 0 20px rgba(200,134,10,0.5);margin-bottom:6px}
+#setup-overlay p{color:var(--silver);font-size:14px;margin-bottom:30px}
+#setup-overlay input{width:100%;background:var(--bg-card);border:1px solid var(--border);color:var(--white);border-radius:12px;padding:14px;font-size:16px;font-family:var(--font-body);margin-bottom:12px;text-align:center;max-width:340px}
+#setup-overlay input:focus{outline:none;border-color:var(--gold)}
+#setup-overlay button{background:linear-gradient(135deg,var(--gold),var(--gold-dim));border:none;color:var(--bg-deep);border-radius:12px;padding:14px 40px;font-family:var(--font-title);font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;max-width:340px;width:100%}
+.shield-logo{width:80px;height:80px;margin-bottom:20px}
+</style>
+</head>
+<body>
+
+<!-- SETUP OVERLAY -->
+<div id="setup-overlay">
+  <svg class="shield-logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+    <path d="M40 4 L72 16 L72 44 C72 60 56 72 40 76 C24 72 8 60 8 44 L8 16 Z" fill="none" stroke="#c8860a" stroke-width="2"/>
+    <path d="M40 12 L64 22 L64 44 C64 56 54 66 40 70 C26 66 16 56 16 44 L16 22 Z" fill="rgba(200,134,10,0.1)" stroke="#c8860a" stroke-width="1"/>
+    <text x="40" y="48" text-anchor="middle" font-family="'Cinzel',serif" font-size="13" font-weight="800" fill="#c8860a" letter-spacing="1">DMF</text>
+    <line x1="24" y1="36" x2="56" y2="36" stroke="#c8860a" stroke-width="1" opacity=".5"/>
+    <circle cx="40" cy="30" r="3" fill="#c8860a"/>
+  </svg>
+  <h1>DMF WAR</h1>
+  <p>Benvenuto guerriero — inserisci il tuo nome nel gioco</p>
+  <input id="setup-name" placeholder="Il tuo nome in Viking Rise..." maxlength="20"/>
+  <select id="setup-rank" style="width:100%;max-width:340px;background:#141420;border:1px solid rgba(200,134,10,0.25);color:#f0eeea;border-radius:12px;padding:14px;font-size:14px;font-family:'Crimson Text',serif;margin-bottom:12px">
+    <option value="">Seleziona il tuo rango...</option>
+    <option value="🛡️ Capo Tribù">🛡️ Capo Tribù</option>
+    <option value="⚔️ Comandante">⚔️ Comandante</option>
+    <option value="🗡️ Capitano">🗡️ Capitano</option>
+    <option value="🏹 Guerriero Elite">🏹 Guerriero Elite</option>
+    <option value="⚒️ Guerriero">⚒️ Guerriero</option>
+    <option value="🪓 Recluta">🪓 Recluta</option>
+  </select>
+  <button onclick="setupProfile()">ENTRA NELLA TRIBÙ</button>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+
+  <!-- HEADER -->
+  <div id="header">
+    <div class="logo">
+      <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 1L26 6V17C26 23 20.5 27 14 28C7.5 27 2 23 2 17V6Z" fill="none" stroke="#c8860a" stroke-width="1.5"/>
+        <path d="M14 5L22 9V17C22 21 18 24.5 14 26C10 24.5 6 21 6 17V9Z" fill="rgba(200,134,10,0.12)"/>
+        <text x="14" y="19" text-anchor="middle" font-family="'Cinzel',serif" font-size="7" font-weight="800" fill="#c8860a">DMF</text>
+      </svg>
+      <div>
+        <h1>DMF WAR</h1>
+        <div class="sub">VIKING RISE</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="user-display" style="font-size:11px;color:var(--silver);font-family:var(--font-title)"></span>
+      <button id="notif-btn" onclick="toggleNotifications()">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 1a5 5 0 0 0-5 5v2L1 10h14l-2-2V6a5 5 0 0 0-5-5zM6 13a2 2 0 0 0 4 0H6z"/></svg>
+        <span id="notif-badge" class="notif-badge"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+
+  <!-- CHAT PLAYER -->
+  <div id="page-chat" class="page active">
+    <div class="chat-header">
+      <h2>⚔️ CHAT TRIBÙ</h2>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="online-dot" style="width:7px;height:7px"></div>
+        <span style="font-size:11px;color:var(--silver)" id="online-count">12 online</span>
+      </div>
+    </div>
+    <div class="translate-bar">
+      <label>Traduci in:</label>
+      <select id="chat-lang" onchange="setLang('chat')">
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="pt">🇧🇷 Português</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="tr">🇹🇷 Türkçe</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="pl">🇵🇱 Polski</option>
+        <option value="nl">🇳🇱 Nederlands</option>
+      </select>
+      <button class="translate-toggle" id="chat-translate-btn" onclick="toggleTranslate('chat')">🌐 AUTO</button>
+    </div>
+    <div class="online-bar">
+      <div class="online-dot"></div>
+      <span id="members-online-text">Membri online: BjornFuoco, ThorHammer, SigridTempesta +9</span>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-area">
+      <input id="chat-input" placeholder="Scrivi un messaggio..." maxlength="300" onkeydown="if(event.key==='Enter')sendMessage('chat')"/>
+      <button class="send-btn" onclick="sendMessage('chat')">
+        <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- CHAT COMANDO -->
+  <div id="page-cmd" class="page">
+    <div class="chat-header">
+      <h2>🏰 CHAT COMANDO</h2>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="online-dot" style="width:7px;height:7px"></div>
+        <span style="font-size:11px;color:var(--silver)">Solo ufficiali</span>
+      </div>
+    </div>
+    <div class="translate-bar">
+      <label>Traduci in:</label>
+      <select id="cmd-lang" onchange="setLang('cmd')">
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="pt">🇧🇷 Português</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="tr">🇹🇷 Türkçe</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="ja">🇯🇵 日本語</option>
+      </select>
+      <button class="translate-toggle" id="cmd-translate-btn" onclick="toggleTranslate('cmd')">🌐 AUTO</button>
+    </div>
+    <div class="online-bar">
+      <div class="online-dot"></div>
+      <span>Ufficiali online: BjornFuoco, ThorHammer, SigridTempesta</span>
+    </div>
+    <div class="chat-messages" id="cmd-messages"></div>
+    <div class="chat-input-area">
+      <input id="cmd-input" placeholder="Ordine / strategia..." maxlength="500" onkeydown="if(event.key==='Enter')sendMessage('cmd')"/>
+      <button class="send-btn" onclick="sendMessage('cmd')">
+        <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div id="page-cal" class="page">
+    <div class="cal-header">
+      <h2>📅 CALENDARIO GUERRA</h2>
+      <div class="cal-nav">
+        <button onclick="changeMonth(-1)">‹</button>
+        <span id="cal-month-label"></span>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="cal-grid-wrap">
+      <div class="cal-days-header" id="cal-days-header"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="event-list" id="event-list">
+      <h3>EVENTI DEL GIORNO</h3>
+    </div>
+    <button class="add-event-btn" onclick="openAddEvent()">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM7 4h2v3h3v2H9v3H7V9H4V7h3V4z"/></svg>
+      AGGIUNGI EVENTO
+    </button>
+  </div>
+
+  <!-- WAR -->
+  <div id="page-war" class="page">
+    <div class="war-hero">
+      <h2>⚔️ GUERRA</h2>
+      <p>Stato di combattimento della tribù DMF</p>
+    </div>
+    
+    <div class="war-section">
+      <h3>STATO ATTUALE</h3>
+      <div class="war-card" id="current-war-card">
+        <div class="wc-top">
+          <h4>DMF vs ???</h4>
+          <span class="status-pill peace" id="war-status-pill">PACE</span>
+        </div>
+        <p id="war-desc">Nessuna guerra attiva. La tribù è in pace.</p>
+        <div class="wc-detail">
+          <span>🏆 <span id="war-wins">0</span> Vittorie</span>
+          <span>💀 <span id="war-losses">0</span> Sconfitte</span>
+          <span>⚔️ <span id="war-total">0</span> Totale</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="war-section" id="countdown-section" style="display:none">
+      <h3>CONTO ALLA ROVESCIA</h3>
+      <div class="counter-box">
+        <div class="counter" id="war-counter">00:00:00:00</div>
+        <div class="counter-label" id="counter-label">TEMPO ALL'INIZIO DELLA GUERRA</div>
+      </div>
+    </div>
+
+    <div class="war-section">
+      <h3>DICHIARA / AGGIORNA</h3>
+      <div class="notif-form">
+        <label>Tribù avversaria</label>
+        <input id="war-enemy" placeholder="Nome tribù nemica..." maxlength="30"/>
+        <label>Tipo di evento</label>
+        <select id="war-type">
+          <option value="war">⚔️ Guerra dichiarata</option>
+          <option value="prep">🛡️ Preparazione guerra</option>
+          <option value="rally">🏹 Raduno truppe</option>
+          <option value="peace">☮️ Pace / Cessate il fuoco</option>
+          <option value="victory">🏆 Vittoria!</option>
+          <option value="defeat">💀 Sconfitta</option>
+        </select>
+        <label>Data e ora inizio</label>
+        <input type="datetime-local" id="war-datetime"/>
+        <label>Note / Strategia</label>
+        <textarea id="war-notes" placeholder="Strategia, obiettivi, note per la tribù..."></textarea>
+        <button class="war-btn" onclick="declareWar()">⚔️ NOTIFICA TRIBÙ</button>
+      </div>
+    </div>
+
+    <div class="war-section">
+      <h3>STORICO GUERRE</h3>
+      <div id="war-history"></div>
+    </div>
+  </div>
+
+  <!-- MEMBERS -->
+  <div id="page-members" class="page">
+    <div class="members-header">
+      <h2>🛡️ GUERRIERI</h2>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:var(--silver)" id="members-count">0 membri</span>
+        <span class="admin-badge" id="admin-badge" style="display:none">ADMIN</span>
+      </div>
+    </div>
+    <div class="admin-bar" id="admin-bar" style="display:none">
+      <span>🛡️ Modalità Capo Tribù attiva</span>
+      <button class="admin-btn" onclick="openAddMember()">+ Aggiungi</button>
+    </div>
+    <div class="search-bar">
+      <input id="member-search" placeholder="Cerca guerriero..." oninput="filterMembers()"/>
+    </div>
+    <div class="members-list" id="members-list"></div>
+    <button class="add-member-btn" id="add-member-btn" onclick="openAddMember()">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM7 4h2v3h3v2H9v3H7V9H4V7h3V4z"/></svg>
+      AGGIUNGI GUERRIERO
+    </button>
+  </div>
+
+  <!-- NAV -->
+  <div id="nav">
+    <button class="nav-btn active" onclick="goPage('chat',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 5a2 2 0 012-2h8a2 2 0 012 2v5a2 2 0 01-2 2H5l-3 3V5z"/></svg>
+      CHAT
+    </button>
+    <button class="nav-btn" onclick="goPage('cmd',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.396 0 2.7.37 3.82 1.016A7.965 7.965 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+      COMANDO
+      <div class="notif-dot" id="cmd-dot"></div>
+    </button>
+    <button class="nav-btn" onclick="goPage('cal',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"/></svg>
+      CALENDARIO
+      <div class="notif-dot" id="cal-dot"></div>
+    </button>
+    <button class="nav-btn" onclick="goPage('war',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+      GUERRA
+      <div class="notif-dot" id="war-dot"></div>
+    </button>
+    <button class="nav-btn" onclick="goPage('members',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM2 8a2 2 0 114 0 2 2 0 01-4 0zm13.414 3.414A2 2 0 0014 11h-4a2 2 0 00-1.414.586L7 13h6l-1.586-1.586zM6 13H2a2 2 0 00-2 2v1h4v-1a4 4 0 01.101-.899L6 13zm13 3v-1a2 2 0 00-2-2h-4l1.899 1.101A4 4 0 0115 15v1h4z"/></svg>
+      TRIBÙ
+    </button>
+  </div>
+</div>
+
+<!-- ADD EVENT MODAL -->
+<div class="modal-overlay" id="modal-event">
+  <div class="modal">
+    <h3>AGGIUNGI EVENTO</h3>
+    <label>Titolo evento</label>
+    <input id="ev-title" placeholder="Nome dell'evento..."/>
+    <label>Tipo</label>
+    <select id="ev-type">
+      <option value="war">⚔️ Guerra</option>
+      <option value="training">🏹 Allenamento</option>
+      <option value="meeting">📢 Riunione</option>
+    </select>
+    <label>Data e ora</label>
+    <input type="datetime-local" id="ev-datetime"/>
+    <label>Note</label>
+    <textarea id="ev-note" placeholder="Dettagli..." style="height:60px;resize:none"></textarea>
+    <div class="modal-btns">
+      <button class="cancel" onclick="closeModal('modal-event')">Annulla</button>
+      <button class="confirm" onclick="addEvent()">Aggiungi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MEMBER MODAL -->
+<div class="modal-overlay" id="modal-member">
+  <div class="modal">
+    <h3 id="modal-member-title">AGGIUNGI GUERRIERO</h3>
+    <input type="hidden" id="edit-member-idx" value="-1"/>
+    <label>Nome in Viking Rise</label>
+    <input id="m-name" placeholder="Nome del giocatore..." maxlength="25"/>
+    <label>Rango</label>
+    <select id="m-rank">
+      <option value="🛡️ Capo Tribù">🛡️ Capo Tribù</option>
+      <option value="⚔️ Comandante">⚔️ Comandante</option>
+      <option value="🗡️ Capitano">🗡️ Capitano</option>
+      <option value="🏹 Guerriero Elite">🏹 Guerriero Elite</option>
+      <option value="⚒️ Guerriero">⚒️ Guerriero</option>
+      <option value="🪓 Recluta">🪓 Recluta</option>
+    </select>
+    <label>Potere (es. 85M)</label>
+    <input id="m-power" placeholder="es. 85M" maxlength="10"/>
+    <label>Stato</label>
+    <select id="m-online">
+      <option value="true">🟢 Online</option>
+      <option value="false">⚫ Offline</option>
+    </select>
+    <div class="modal-btns">
+      <button class="cancel" onclick="closeModal('modal-member')">Annulla</button>
+      <button class="confirm" id="modal-member-confirm" onclick="saveMember()">Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- KICK CONFIRM MODAL -->
+<div class="modal-overlay" id="modal-kick">
+  <div class="modal">
+    <h3 style="color:#ff6060">⚔️ RIMUOVI GUERRIERO</h3>
+    <p style="color:var(--silver);font-size:14px;margin-bottom:16px">Stai per rimuovere <strong id="kick-name" style="color:var(--white)"></strong> dalla tribù. Questa azione non può essere annullata.</p>
+    <div class="modal-btns">
+      <button class="cancel" onclick="closeModal('modal-kick')">Annulla</button>
+      <button class="confirm confirm-danger" onclick="confirmKick()">Rimuovi</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ======= STATE =======
+let state = {
+  user: { name: '', rank: '' },
+  chatMessages: [],
+  cmdMessages: [],
+  chatTranslate: false,
+  cmdTranslate: false,
+  chatLang: 'it',
+  cmdLang: 'it',
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  calSelected: new Date().toISOString().split('T')[0],
+  events: [],
+  members: [],
+  warHistory: [],
+  warStatus: 'peace',
+  warEnemy: '',
+  warDatetime: null,
+  wins: 0,
+  losses: 0,
+  notifGranted: false
+};
+
+// ======= TRANSLATIONS =======
+const TRANSLATIONS = {
+  it: {
+    welcome: msg => `Benvenuto, ${msg}!`,
+    warAlert: (e,t) => `⚔️ GUERRA contro ${e}! ${t}`,
+  },
+  en: {
+    welcome: msg => `Welcome, ${msg}!`,
+    warAlert: (e,t) => `⚔️ WAR against ${e}! ${t}`,
+  },
+  de: { welcome: msg=>`Willkommen, ${msg}!`, warAlert:(e,t)=>`⚔️ KRIEG gegen ${e}! ${t}` },
+  fr: { welcome: msg=>`Bienvenue, ${msg}!`, warAlert:(e,t)=>`⚔️ GUERRE contre ${e}! ${t}` },
+  es: { welcome: msg=>`¡Bienvenido, ${msg}!`, warAlert:(e,t)=>`⚔️ GUERRA contra ${e}! ${t}` },
+  pt: { welcome: msg=>`Bem-vindo, ${msg}!`, warAlert:(e,t)=>`⚔️ GUERRA contra ${e}! ${t}` },
+  ru: { welcome: msg=>`Добро пожаловать, ${msg}!`, warAlert:(e,t)=>`⚔️ ВОЙНА против ${e}! ${t}` },
+  tr: { welcome: msg=>`Hoş geldin, ${msg}!`, warAlert:(e,t)=>`⚔️ SAVAŞ ${e}'ye karşı! ${t}` },
+  ar: { welcome: msg=>`أهلاً ${msg}!`, warAlert:(e,t)=>`⚔️ حرب ضد ${e}! ${t}` },
+  zh: { welcome: msg=>`欢迎, ${msg}!`, warAlert:(e,t)=>`⚔️ 战争对抗 ${e}! ${t}` },
+  ko: { welcome: msg=>`환영합니다, ${msg}!`, warAlert:(e,t)=>`⚔️ ${e}에 맞서 전쟁! ${t}` },
+  ja: { welcome: msg=>`ようこそ, ${msg}！`, warAlert:(e,t)=>`⚔️ ${e}との戦争！${t}` },
+  pl: { welcome: msg=>`Witaj, ${msg}!`, warAlert:(e,t)=>`⚔️ WOJNA z ${e}! ${t}` },
+  nl: { welcome: msg=>`Welkom, ${msg}!`, warAlert:(e,t)=>`⚔️ OORLOG tegen ${e}! ${t}` },
+};
+
+// Fake translate using local lookup (no API needed)
+const LANG_PHRASES = {
+  it: { 'Preparatevi guerrieri!': 'Preparatevi guerrieri!', 'Tutti online!': 'Tutti online!', 'Attacco al tramonto': 'Attacco al tramonto', 'Difendete la base': 'Difendete la base', 'Raduno truppe ora': 'Raduno truppe ora' },
+  en: { 'Preparatevi guerrieri!': 'Prepare yourselves warriors!', 'Tutti online!': 'Everyone online!', 'Attacco al tramonto': 'Attack at sunset', 'Difendete la base': 'Defend the base', 'Raduno truppe ora': 'Rally troops now' },
+  de: { 'Preparatevi guerrieri!': 'Bereitet euch Krieger vor!', 'Tutti online!': 'Alle online!', 'Attacco al tramonto': 'Angriff bei Sonnenuntergang', 'Difendete la base': 'Basis verteidigen', 'Raduno truppe ora': 'Truppen jetzt sammeln' },
+  fr: { 'Preparatevi guerrieri!': 'Préparez-vous guerriers!', 'Tutti online!': 'Tout le monde en ligne!', 'Attacco al tramonto': 'Attaque au coucher du soleil', 'Difendete la base': 'Défendez la base', 'Raduno truppe ora': 'Ralliez les troupes maintenant' },
+  es: { 'Preparatevi guerrieri!': '¡Preparaos guerreros!', 'Tutti online!': '¡Todos en línea!', 'Attacco al tramonto': 'Ataque al atardecer', 'Difendete la base': 'Defended la base', 'Raduno truppe ora': 'Reunid tropas ahora' },
+};
+
+function translateText(text, targetLang) {
+  if (targetLang === 'it') return null;
+  const phrases = LANG_PHRASES[targetLang];
+  if (phrases && phrases[text]) return phrases[targetLang]?.[text] || null;
+  // Fake translation fallback
+  const fakeTranslations = {
+    en: `[EN] ${text}`, de: `[DE] ${text}`, fr: `[FR] ${text}`,
+    es: `[ES] ${text}`, pt: `[PT] ${text}`, ru: `[RU] ${text}`,
+    tr: `[TR] ${text}`, ar: `[AR] ${text}`, zh: `[ZH] ${text}`,
+    ko: `[KO] ${text}`, ja: `[JA] ${text}`, pl: `[PL] ${text}`, nl: `[NL] ${text}`
+  };
+  return fakeTranslations[targetLang] || null;
+}
+
+// ======= DEMO DATA =======
+const DEMO_MEMBERS = [
+  { name: 'BjornFuoco', rank: '🛡️ Capo Tribù', power: '142M', online: true, initials: 'BF' },
+  { name: 'ThorHammer', rank: '⚔️ Comandante', power: '98M', online: true, initials: 'TH' },
+  { name: 'SigridTempesta', rank: '⚔️ Comandante', power: '87M', online: true, initials: 'ST' },
+  { name: 'RagnarNord', rank: '🗡️ Capitano', power: '76M', online: false, initials: 'RN' },
+  { name: 'FreyaLuna', rank: '🗡️ Capitano', power: '71M', online: true, initials: 'FL' },
+  { name: 'ErikSangue', rank: '🏹 Guerriero Elite', power: '65M', online: false, initials: 'ES' },
+  { name: 'HildeBrave', rank: '🏹 Guerriero Elite', power: '62M', online: true, initials: 'HB' },
+  { name: 'OdinEcho', rank: '⚒️ Guerriero', power: '45M', online: false, initials: 'OE' },
+  { name: 'ValkyrieRed', rank: '⚒️ Guerriero', power: '41M', online: true, initials: 'VR' },
+  { name: 'SnorreFire', rank: '🪓 Recluta', power: '18M', online: false, initials: 'SF' },
+  { name: 'GunnarIce', rank: '⚒️ Guerriero', power: '38M', online: false, initials: 'GI' },
+  { name: 'IngridStorm', rank: '🏹 Guerriero Elite', power: '58M', online: true, initials: 'IS' },
+];
+
+const DEMO_MESSAGES_CHAT = [
+  { name: 'BjornFuoco', rank: '🛡️ Capo Tribù', text: 'Tutti online per il raduno delle 20:00!', time: '19:45', mine: false },
+  { name: 'ThorHammer', rank: '⚔️ Comandante', text: 'Pronto al combattimento!', time: '19:46', mine: false },
+  { name: 'SigridTempesta', rank: '⚔️ Comandante', text: 'Raduno truppe completato. 850K soldati pronti.', time: '19:47', mine: false },
+  { name: 'FreyaLuna', rank: '🗡️ Capitano', text: 'Ho costruito la fortezza di livello 25. Resistiamo!', time: '19:48', mine: false },
+];
+
+const DEMO_MESSAGES_CMD = [
+  { name: 'BjornFuoco', rank: '🛡️ Capo Tribù', text: 'Piano di guerra: attacchiamo la tribù IRON alle 21:00. Tutti i capitani in posizione.', time: '19:30', mine: false, isSystem: true },
+  { name: 'ThorHammer', rank: '⚔️ Comandante', text: 'Confermato. Ala sinistra pronta con 200K cavalieri.', time: '19:35', mine: false },
+  { name: 'SigridTempesta', rank: '⚔️ Comandante', text: 'Ala destra: 180K arcieri. Copriamo il fianco.', time: '19:37', mine: false },
+];
+
+const DEMO_EVENTS = [
+  { id: 1, title: 'Attacco IRON Tribe', type: 'war', date: getTodayDateStr(1), time: '21:00', note: 'Tutti i capitani obbligatori' },
+  { id: 2, title: 'Allenamento Truppe', type: 'training', date: getTodayDateStr(3), time: '20:00', note: 'Focus sulla cavalleria' },
+  { id: 3, title: 'Riunione Settimanale', type: 'meeting', date: getTodayDateStr(7), time: '19:30', note: 'Revisione strategia' },
+  { id: 4, title: 'Guerra DMF vs STORM', type: 'war', date: getTodayDateStr(-2), time: '20:00', note: 'Vittoria: +500 punti' },
+];
+
+function getTodayDateStr(offsetDays=0) {
+  const d = new Date(); d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().split('T')[0];
+}
+
+// ======= SETUP =======
+function setupProfile() {
+  const name = document.getElementById('setup-name').value.trim();
+  const rank = document.getElementById('setup-rank').value;
+  if (!name) { showToast('Inserisci il tuo nome!'); return; }
+  if (!rank) { showToast('Seleziona il tuo rango!'); return; }
+  state.user = { name, rank };
+  document.getElementById('setup-overlay').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('user-display').textContent = name;
+  initApp();
+}
+
+function initApp() {
+  state.members = [...DEMO_MEMBERS];
+  state.events = [...DEMO_EVENTS];
+  state.chatMessages = [...DEMO_MESSAGES_CHAT];
+  state.cmdMessages = [...DEMO_MESSAGES_CMD];
+  renderChatMessages('chat');
+  renderChatMessages('cmd');
+  renderMembers();
+  renderCalendar();
+  renderEventList();
+  renderWarHistory();
+  initAdminUI();
+  document.getElementById('members-count').textContent = `${state.members.length} membri`;
+  document.getElementById('cal-dot').style.display = 'block';
+  updateWarCard();
+  addSystemMsg('chat', `⚔️ ${state.user.name} si è unito alla tribù!`);
+}
+
+// ======= NAVIGATION =======
+function goPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  btn.classList.add('active');
+  if (page === 'cmd') document.getElementById('cmd-dot').style.display = 'none';
+  if (page === 'cal') document.getElementById('cal-dot').style.display = 'none';
+  if (page === 'war') document.getElementById('war-dot').style.display = 'none';
+}
+
+// ======= CHAT =======
+function setLang(which) {
+  state[which+'Lang'] = document.getElementById(which+'-lang').value;
+  renderChatMessages(which);
+}
+
+function toggleTranslate(which) {
+  state[which+'Translate'] = !state[which+'Translate'];
+  const btn = document.getElementById(which+'-translate-btn');
+  btn.classList.toggle('on', state[which+'Translate']);
+  btn.textContent = state[which+'Translate'] ? '🌐 ON' : '🌐 AUTO';
+  renderChatMessages(which);
+}
+
+function renderChatMessages(which) {
+  const container = document.getElementById(which+'-messages');
+  const msgs = which === 'chat' ? state.chatMessages : state.cmdMessages;
+  const lang = state[which+'Lang'];
+  const doTranslate = state[which+'Translate'];
+  container.innerHTML = '';
+  msgs.forEach(msg => {
+    const div = document.createElement('div');
+    if (msg.isSystem) {
+      div.className = 'msg system';
+      div.innerHTML = `<div class="bubble">${msg.text}</div>`;
+    } else {
+      const isMine = msg.name === state.user.name;
+      div.className = 'msg ' + (isMine ? 'mine' : 'other');
+      const initials = msg.name.slice(0,2).toUpperCase();
+      const translated = doTranslate && lang !== 'it' ? translateText(msg.text, lang) : null;
+      div.innerHTML = `
+        <div class="meta">
+          ${!isMine ? `<div class="avatar">${initials}</div>` : ''}
+          <span class="name">${msg.name}</span>
+          <span class="rank">${msg.rank||''}</span>
+        </div>
+        <div class="bubble">${msg.text}</div>
+        ${translated ? `<div class="translated">🌐 ${translated}</div>` : ''}
+        <div class="time">${msg.time}</div>
+      `;
+    }
+    container.appendChild(div);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendMessage(which) {
+  const input = document.getElementById(which+'-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const msg = { name: state.user.name, rank: state.user.rank, text, time, mine: true };
+  if (which === 'chat') state.chatMessages.push(msg);
+  else state.cmdMessages.push(msg);
+  input.value = '';
+  renderChatMessages(which);
+  // Simulate reply
+  if (Math.random() > 0.5) {
+    const replies = ['Ricevuto!', 'Confermato.', '👍', 'Pronti!', 'In posizione!', 'Per Odino!'];
+    const members = ['BjornFuoco','ThorHammer','SigridTempesta','FreyaLuna'];
+    const ranks = ['🛡️ Capo Tribù','⚔️ Comandante','⚔️ Comandante','🗡️ Capitano'];
+    const i = Math.floor(Math.random()*4);
+    setTimeout(() => {
+      const reply = { name: members[i], rank: ranks[i], text: replies[Math.floor(Math.random()*replies.length)], time };
+      if (which === 'chat') state.chatMessages.push(reply);
+      else state.cmdMessages.push(reply);
+      renderChatMessages(which);
+      if (which === 'cmd') {
+        document.getElementById('cmd-dot').style.display = 'block';
+      }
+    }, 800 + Math.random()*1200);
+  }
+}
+
+function addSystemMsg(which, text) {
+  const msgs = which === 'chat' ? state.chatMessages : state.cmdMessages;
+  msgs.push({ isSystem: true, text });
+  renderChatMessages(which);
+}
+
+// ======= CALENDAR =======
+const DAY_NAMES_IT = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+const MONTH_NAMES_IT = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+
+function changeMonth(dir) {
+  state.calMonth += dir;
+  if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+  if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const header = document.getElementById('cal-days-header');
+  header.innerHTML = DAY_NAMES_IT.map(d => `<span>${d}</span>`).join('');
+  document.getElementById('cal-month-label').textContent = `${MONTH_NAMES_IT[state.calMonth]} ${state.calYear}`;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const first = new Date(state.calYear, state.calMonth, 1);
+  let startDay = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(state.calYear, state.calMonth+1, 0).getDate();
+  const today = new Date().toISOString().split('T')[0];
+  const eventDates = {};
+  state.events.forEach(e => {
+    if (!eventDates[e.date]) eventDates[e.date] = e.type;
+  });
+  // Prev month filler
+  const prevDays = new Date(state.calYear, state.calMonth, 0).getDate();
+  for (let i = startDay - 1; i >= 0; i--) {
+    const d = document.createElement('div');
+    d.className = 'cal-day other-month';
+    d.textContent = prevDays - i;
+    grid.appendChild(d);
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${state.calYear}-${String(state.calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const d = document.createElement('div');
+    d.textContent = day;
+    let cls = 'cal-day';
+    if (dateStr === today) cls += ' today';
+    if (dateStr === state.calSelected) cls += ' selected';
+    if (eventDates[dateStr]) cls += ` has-event ${eventDates[dateStr]}`;
+    d.className = cls;
+    d.onclick = () => selectDay(dateStr);
+    grid.appendChild(d);
+  }
+  // Fill remaining
+  const total = startDay + daysInMonth;
+  const remaining = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let i = 1; i <= remaining; i++) {
+    const d = document.createElement('div');
+    d.className = 'cal-day other-month';
+    d.textContent = i;
+    grid.appendChild(d);
+  }
+}
+
+function selectDay(dateStr) {
+  state.calSelected = dateStr;
+  renderCalendar();
+  renderEventList();
+}
+
+function renderEventList() {
+  const list = document.getElementById('event-list');
+  const dateEvents = state.events.filter(e => e.date === state.calSelected);
+  const label = state.calSelected === new Date().toISOString().split('T')[0] ? 'OGGI' : state.calSelected;
+  let html = `<h3>EVENTI — ${label}</h3>`;
+  if (dateEvents.length === 0) {
+    html += `<p style="color:var(--silver);font-size:13px;text-align:center;padding:20px">Nessun evento per questo giorno</p>`;
+  } else {
+    dateEvents.forEach(ev => {
+      const icons = { war: '⚔️', training: '🏹', meeting: '📢' };
+      html += `<div class="event-card ${ev.type}">
+        <div class="event-icon"><span style="font-size:20px">${icons[ev.type]||'📌'}</span></div>
+        <div class="event-info">
+          <h4>${ev.title}</h4>
+          <p>${ev.note||''}</p>
+          <div class="event-time">🕐 ${ev.time||''}</div>
+        </div>
+      </div>`;
+    });
+  }
+  // Show all upcoming
+  const upcoming = state.events.filter(e => e.date > state.calSelected).sort((a,b) => a.date.localeCompare(b.date)).slice(0,3);
+  if (upcoming.length) {
+    html += `<h3 style="margin-top:12px">PROSSIMI EVENTI</h3>`;
+    upcoming.forEach(ev => {
+      const icons = { war: '⚔️', training: '🏹', meeting: '📢' };
+      html += `<div class="event-card ${ev.type}">
+        <div class="event-icon"><span style="font-size:20px">${icons[ev.type]||'📌'}</span></div>
+        <div class="event-info">
+          <h4>${ev.title}</h4>
+          <p>${ev.note||''}</p>
+          <div class="event-time">📅 ${ev.date} ${ev.time?'🕐 '+ev.time:''}</div>
+        </div>
+      </div>`;
+    });
+  }
+  list.innerHTML = html;
+}
+
+function openAddEvent() {
+  const now = new Date();
+  now.setMinutes(0,0,0);
+  document.getElementById('ev-datetime').value = now.toISOString().slice(0,16);
+  document.getElementById('modal-event').classList.add('open');
+}
+
+function addEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  const type = document.getElementById('ev-type').value;
+  const dt = document.getElementById('ev-datetime').value;
+  const note = document.getElementById('ev-note').value.trim();
+  if (!title || !dt) { showToast('Compila titolo e data!'); return; }
+  const [date, time] = dt.split('T');
+  const ev = { id: Date.now(), title, type, date, time: time?.slice(0,5), note };
+  state.events.push(ev);
+  state.calSelected = date;
+  state.calYear = parseInt(date.split('-')[0]);
+  state.calMonth = parseInt(date.split('-')[1]) - 1;
+  closeModal('modal-event');
+  renderCalendar();
+  renderEventList();
+  document.getElementById('ev-title').value = '';
+  document.getElementById('ev-note').value = '';
+  showToast('✅ Evento aggiunto!');
+  document.getElementById('cal-dot').style.display = 'block';
+  if (type === 'war') {
+    showToast('⚔️ Evento di guerra programmato!');
+    document.getElementById('war-dot').style.display = 'block';
+    document.getElementById('cmd-dot').style.display = 'block';
+    addSystemMsg('chat', `⚔️ Evento di guerra aggiunto: ${title} il ${date}`);
+    addSystemMsg('cmd', `🏰 COMANDO: Nuova operazione programmata: ${title}`);
+  }
+}
+
+// ======= WAR =======
+let warCounterInterval = null;
+
+function declareWar() {
+  const enemy = document.getElementById('war-enemy').value.trim();
+  const type = document.getElementById('war-type').value;
+  const datetime = document.getElementById('war-datetime').value;
+  const notes = document.getElementById('war-notes').value.trim();
+  if (!enemy) { showToast('Inserisci il nome della tribù nemica!'); return; }
+  
+  const typeLabels = { war: '⚔️ GUERRA', prep: '🛡️ PREPARAZIONE', rally: '🏹 RADUNO', peace: '☮️ PACE', victory: '🏆 VITTORIA', defeat: '💀 SCONFITTA' };
+  
+  // Update state
+  if (type === 'war' || type === 'prep' || type === 'rally') {
+    state.warStatus = type === 'war' ? 'war' : 'prep';
+    state.warEnemy = enemy;
+    state.warDatetime = datetime || null;
+  } else if (type === 'peace') {
+    state.warStatus = 'peace';
+    state.warEnemy = '';
+    state.warDatetime = null;
+    if (warCounterInterval) { clearInterval(warCounterInterval); warCounterInterval = null; }
+    document.getElementById('countdown-section').style.display = 'none';
+  } else if (type === 'victory') {
+    state.wins++;
+    state.warStatus = 'peace';
+    document.getElementById('war-wins').textContent = state.wins;
+    document.getElementById('war-total').textContent = state.wins + state.losses;
+  } else if (type === 'defeat') {
+    state.losses++;
+    state.warStatus = 'peace';
+    document.getElementById('war-losses').textContent = state.losses;
+    document.getElementById('war-total').textContent = state.wins + state.losses;
+  }
+  
+  // Add to history
+  state.warHistory.unshift({ enemy, type, typeLabel: typeLabels[type], datetime, notes, ts: new Date().toLocaleString('it-IT') });
+  
+  // Add event if has datetime
+  if (datetime && (type === 'war' || type === 'prep')) {
+    const [date, time] = datetime.split('T');
+    state.events.push({ id: Date.now(), title: `${typeLabels[type]} vs ${enemy}`, type: 'war', date, time: time?.slice(0,5), note: notes });
+    state.calYear = parseInt(date.split('-')[0]);
+    state.calMonth = parseInt(date.split('-')[1]) - 1;
+    renderCalendar();
+    renderEventList();
+  }
+  
+  updateWarCard();
+  renderWarHistory();
+  
+  // Notify chats
+  const notifText = `${typeLabels[type]} contro ${enemy}! ${notes ? notes.slice(0,50) : ''}`;
+  addSystemMsg('chat', notifText);
+  addSystemMsg('cmd', `🏰 ORDINE: ${notifText}`);
+  
+  // Start countdown
+  if (datetime && (type === 'war' || type === 'prep')) {
+    startCountdown(datetime, type === 'war' ? 'TEMPO ALL\'INIZIO DELLA GUERRA' : 'INIZIO PREPARAZIONE');
+  }
+  
+  // Push notification
+  pushNotification(`DMF WAR — ${typeLabels[type]}`, notifText);
+  
+  showToast(`${typeLabels[type]}: ${enemy}`, type === 'war' || type === 'defeat');
+  document.getElementById('war-dot').style.display = 'block';
+  document.getElementById('cmd-dot').style.display = 'block';
+  
+  // Clear form
+  document.getElementById('war-enemy').value = '';
+  document.getElementById('war-notes').value = '';
+  document.getElementById('war-datetime').value = '';
+}
+
+function updateWarCard() {
+  const pill = document.getElementById('war-status-pill');
+  const desc = document.getElementById('war-desc');
+  const card = document.getElementById('current-war-card');
+  card.querySelector('h4').textContent = state.warStatus !== 'peace' ? `DMF vs ${state.warEnemy}` : 'DMF vs ???';
+  if (state.warStatus === 'war') {
+    pill.className = 'status-pill war'; pill.textContent = '⚔️ IN GUERRA';
+    desc.textContent = `Guerra dichiarata contro ${state.warEnemy}! Tutti i guerrieri in campo!`;
+  } else if (state.warStatus === 'prep') {
+    pill.className = 'status-pill prep'; pill.textContent = '🛡️ PREPARAZIONE';
+    desc.textContent = `Preparazione alla guerra contro ${state.warEnemy}. Rafforzate le difese!`;
+  } else {
+    pill.className = 'status-pill peace'; pill.textContent = '☮️ PACE';
+    desc.textContent = 'Nessuna guerra attiva. La tribù è in pace.';
+  }
+  document.getElementById('war-wins').textContent = state.wins;
+  document.getElementById('war-losses').textContent = state.losses;
+  document.getElementById('war-total').textContent = state.wins + state.losses;
+}
+
+function startCountdown(datetimeStr, label) {
+  if (warCounterInterval) clearInterval(warCounterInterval);
+  const target = new Date(datetimeStr).getTime();
+  document.getElementById('countdown-section').style.display = 'block';
+  document.getElementById('counter-label').textContent = label;
+  function tick() {
+    const diff = target - Date.now();
+    if (diff <= 0) {
+      document.getElementById('war-counter').textContent = '00:00:00:00';
+      clearInterval(warCounterInterval);
+      addSystemMsg('chat', `⚔️ ${label} — L'ORA È GIUNTA!`);
+      pushNotification('DMF WAR — ORA!', `L'ora del combattimento è arrivata!`);
+      return;
+    }
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor((diff%86400000)/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    document.getElementById('war-counter').textContent =
+      `${String(d).padStart(2,'0')}:${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  tick();
+  warCounterInterval = setInterval(tick, 1000);
+}
+
+function renderWarHistory() {
+  const container = document.getElementById('war-history');
+  if (!state.warHistory.length) {
+    container.innerHTML = '<p style="color:var(--silver);font-size:13px;text-align:center;padding:10px">Nessuna guerra registrata</p>';
+    return;
+  }
+  container.innerHTML = state.warHistory.slice(0,5).map(w => `
+    <div class="war-card">
+      <div class="wc-top">
+        <h4>${w.typeLabel} vs ${w.enemy}</h4>
+        <span style="font-size:11px;color:var(--silver)">${w.ts}</span>
+      </div>
+      ${w.notes ? `<p>${w.notes}</p>` : ''}
+      ${w.datetime ? `<div class="wc-detail"><span>📅 ${w.datetime.replace('T',' ')}</span></div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ======= ADMIN =======
+function isAdmin() {
+  return state.user.rank && state.user.rank.includes('Capo');
+}
+
+function initAdminUI() {
+  const admin = isAdmin();
+  document.getElementById('admin-badge').style.display = admin ? 'inline-flex' : 'none';
+  document.getElementById('admin-bar').style.display = admin ? 'flex' : 'none';
+  document.getElementById('add-member-btn').classList.toggle('visible', admin);
+}
+
+function openAddMember() {
+  if (!isAdmin()) { showToast('Solo il Capo Tribù può aggiungere membri!'); return; }
+  document.getElementById('modal-member-title').textContent = 'AGGIUNGI GUERRIERO';
+  document.getElementById('modal-member-confirm').textContent = 'Aggiungi';
+  document.getElementById('edit-member-idx').value = '-1';
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-rank').value = '⚒️ Guerriero';
+  document.getElementById('m-power').value = '';
+  document.getElementById('m-online').value = 'true';
+  document.getElementById('modal-member').classList.add('open');
+}
+
+function openEditMember(idx) {
+  if (!isAdmin()) return;
+  const m = state.members[idx];
+  if (!m) return;
+  document.getElementById('modal-member-title').textContent = 'MODIFICA GUERRIERO';
+  document.getElementById('modal-member-confirm').textContent = 'Salva modifiche';
+  document.getElementById('edit-member-idx').value = idx;
+  document.getElementById('m-name').value = m.name;
+  document.getElementById('m-rank').value = m.rank;
+  document.getElementById('m-power').value = m.power || '';
+  document.getElementById('m-online').value = m.online ? 'true' : 'false';
+  document.getElementById('modal-member').classList.add('open');
+}
+
+let kickTargetIdx = -1;
+function openKickMember(idx) {
+  if (!isAdmin()) return;
+  const m = state.members[idx];
+  if (!m) return;
+  if (m.rank.includes('Capo')) { showToast('Non puoi rimuovere un altro Capo Tribù!'); return; }
+  kickTargetIdx = idx;
+  document.getElementById('kick-name').textContent = m.name;
+  document.getElementById('modal-kick').classList.add('open');
+}
+
+function confirmKick() {
+  if (kickTargetIdx < 0) return;
+  const m = state.members[kickTargetIdx];
+  state.members.splice(kickTargetIdx, 1);
+  kickTargetIdx = -1;
+  closeModal('modal-kick');
+  renderMembers();
+  addSystemMsg('chat', `🚫 ${m.name} è stato rimosso dalla tribù.`);
+  showToast(`${m.name} rimosso dalla tribù`);
+}
+
+function saveMember() {
+  const name = document.getElementById('m-name').value.trim();
+  const rank = document.getElementById('m-rank').value;
+  const power = document.getElementById('m-power').value.trim() || '?M';
+  const online = document.getElementById('m-online').value === 'true';
+  const idx = parseInt(document.getElementById('edit-member-idx').value);
+  if (!name) { showToast('Inserisci il nome del guerriero!'); return; }
+  const initials = name.slice(0,2).toUpperCase();
+  if (idx === -1) {
+    // Add new
+    if (state.members.find(m => m.name.toLowerCase() === name.toLowerCase())) {
+      showToast('Questo guerriero esiste già!'); return;
+    }
+    state.members.push({ name, rank, power, online, initials });
+    addSystemMsg('chat', `⚔️ ${name} si è unito alla tribù DMF!`);
+    showToast(`✅ ${name} aggiunto alla tribù!`);
+  } else {
+    // Edit existing
+    const oldRank = state.members[idx].rank;
+    state.members[idx] = { ...state.members[idx], name, rank, power, online, initials };
+    if (oldRank !== rank) {
+      addSystemMsg('cmd', `📋 COMANDO: ${name} — rango aggiornato a ${rank}`);
+    }
+    showToast(`✅ ${name} aggiornato!`);
+  }
+  closeModal('modal-member');
+  renderMembers();
+  document.getElementById('members-count').textContent = `${state.members.length + 1} membri`;
+}
+
+// ======= MEMBERS =======
+function renderMembers(filter='') {
+  const list = document.getElementById('members-list');
+  const user = state.user;
+  const admin = isAdmin();
+  // Build full list with current user at top
+  const userEntry = { name: user.name, rank: user.rank, power: '???', online: true, initials: user.name.slice(0,2).toUpperCase(), isMe: true };
+  const others = state.members.filter(m => m.name !== user.name);
+  let all = [userEntry, ...others];
+  if (filter) {
+    const f = filter.toLowerCase();
+    all = all.filter(m => m.name.toLowerCase().includes(f) || m.rank.toLowerCase().includes(f));
+  }
+  // Sort: Capo first, then by rank order, then alphabetical
+  const rankOrder = ['Capo','Comandante','Capitano','Elite','Guerriero','Recluta'];
+  all.sort((a, b) => {
+    if (a.isMe) return -1; if (b.isMe) return 1;
+    const ai = rankOrder.findIndex(r => a.rank.includes(r));
+    const bi = rankOrder.findIndex(r => b.rank.includes(r));
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  });
+
+  list.innerHTML = all.map((m, visIdx) => {
+    const realIdx = state.members.findIndex(x => x.name === m.name);
+    const isLeader = m.rank.includes('Capo');
+    const rankColor = m.rank.includes('Capo') ? 'var(--gold-light)' : m.rank.includes('Comandante') ? '#e88080' : m.rank.includes('Capitano') ? '#80c8e8' : 'var(--silver)';
+    const adminBtns = admin && !m.isMe ? `
+      <div class="admin-actions">
+        <button class="edit-btn" onclick="openEditMember(${realIdx});event.stopPropagation()">✏️ Modifica</button>
+        <button class="kick-btn" onclick="openKickMember(${realIdx});event.stopPropagation()">✕ Rimuovi</button>
+      </div>` : '';
+    return `
+    <div class="member-row" onclick="${admin && !m.isMe ? `openEditMember(${realIdx})` : ''}">
+      <div class="member-avatar ${isLeader ? 'leader' : ''}">${m.initials}</div>
+      <div class="member-info" style="flex:1">
+        <div class="mname">${m.name}${m.isMe ? ' <span style="color:var(--gold-dim);font-size:10px">(Tu)</span>' : ''}</div>
+        <div class="mrole" style="color:${rankColor}">${m.rank}</div>
+      </div>
+      ${!admin || m.isMe ? `<div><div class="member-power"><strong>${m.power}</strong>potere</div></div>` : ''}
+      ${adminBtns}
+      <div class="member-status ${m.online?'online':'offline'}" style="flex-shrink:0;margin-left:${admin&&!m.isMe?'0':'4px'}"></div>
+    </div>`;
+  }).join('');
+  document.getElementById('members-count').textContent = `${all.length} membri`;
+}
+
+function filterMembers() {
+  renderMembers(document.getElementById('member-search').value);
+}
+
+// ======= NOTIFICATIONS =======
+function toggleNotifications() {
+  if (!('Notification' in window)) { showToast('Notifiche non supportate'); return; }
+  if (Notification.permission === 'default') {
+    Notification.requestPermission().then(p => {
+      state.notifGranted = p === 'granted';
+      document.getElementById('notif-btn').classList.toggle('active', state.notifGranted);
+      showToast(state.notifGranted ? '🔔 Notifiche attivate!' : '🔕 Notifiche negate');
+    });
+  } else if (Notification.permission === 'granted') {
+    state.notifGranted = !state.notifGranted;
+    document.getElementById('notif-btn').classList.toggle('active', state.notifGranted);
+    showToast(state.notifGranted ? '🔔 Notifiche attivate!' : '🔕 Notifiche disattivate');
+  } else {
+    showToast('Abilita le notifiche nelle impostazioni del browser');
+  }
+}
+
+function pushNotification(title, body) {
+  if (Notification.permission === 'granted' && state.notifGranted) {
+    new Notification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' });
+  }
+}
+
+// ======= MODALS =======
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ======= TOAST =======
+let toastTimer;
+function showToast(msg, isWar=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isWar ? ' war-toast' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ======= SERVICE WORKER =======
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+// ======= ICON GENERATION =======
+function generateIcon(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#07070c';
+  ctx.fillRect(0,0,size,size);
+  ctx.strokeStyle = '#c8860a';
+  ctx.lineWidth = size*0.04;
+  const s = size;
+  ctx.beginPath();
+  ctx.moveTo(s*.5, s*.05);
+  ctx.lineTo(s*.92, s*.2);
+  ctx.lineTo(s*.92, s*.55);
+  ctx.quadraticCurveTo(s*.92, s*.85, s*.5, s*.95);
+  ctx.quadraticCurveTo(s*.08, s*.85, s*.08, s*.55);
+  ctx.lineTo(s*.08, s*.2);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(200,134,10,0.15)';
+  ctx.fill();
+  ctx.fillStyle = '#c8860a';
+  ctx.font = `bold ${s*.22}px Cinzel, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('DMF', s*.5, s*.52);
+  ctx.strokeStyle = 'rgba(200,134,10,0.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(s*.2, s*.43); ctx.lineTo(s*.8, s*.43);
+  ctx.stroke();
+  return canvas.toDataURL('image/png');
+}
+
+// Set icons dynamically
+window.addEventListener('DOMContentLoaded', () => {
+  const link192 = document.querySelector('link[rel="apple-touch-icon"]');
+  if (link192) link192.href = generateIcon(192);
+});
+
+// ======= ICONS DIR FAKE =======
+// Since we can't write files to subdirs easily, generate icons via canvas above
+
+// INIT
+window.addEventListener('load', () => {
+  // Pre-fill datetime in war form
+  const now = new Date();
+  now.setHours(now.getHours()+1, 0, 0, 0);
+  document.getElementById('war-datetime').value = now.toISOString().slice(0,16);
+  // Check if already set up
+  const savedName = localStorage.getItem('dmf-name');
+  const savedRank = localStorage.getItem('dmf-rank');
+  if (savedName && savedRank) {
+    document.getElementById('setup-name').value = savedName;
+    document.getElementById('setup-rank').value = savedRank;
+    setupProfile();
+  }
+});
+
+// Save on setup
+const _origSetup = setupProfile;
+window.setupProfile = function() {
+  const name = document.getElementById('setup-name').value.trim();
+  const rank = document.getElementById('setup-rank').value;
+  if (!name || !rank) { showToast('Compila tutti i campi!'); return; }
+  localStorage.setItem('dmf-name', name);
+  localStorage.setItem('dmf-rank', rank);
+  _origSetup();
+};
+</script>
+</body>
+</html>
